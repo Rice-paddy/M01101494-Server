@@ -1,6 +1,14 @@
 var express = require("express");
 var cors = require("cors");
 var path = require("path");
+require("dotenv").config({ path: "./config.env" });
+
+//mongoDB coneection
+const { MongoClient,ObjectId} = require("mongodb");
+
+const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" + process.env.MONGODB_PASSWORD + process.env.MONGODB_URL;
+const client = new MongoClient(uri);
+const db = client.db("schooly");
 
 var app = express();
 
@@ -20,7 +28,27 @@ app.use("/images", function(request, response) {
     response.status(404).send("Error: image not found - " + request.originalUrl);
 });
 
-//routes ....
+// GET routes .... returns lessons from database
+app.get("/lessons", async function(request, response) {
+    let collection = await db.collection("lessons");
+    let results = await collection.find({}).toArray();
+    response.send(results);
+});
+
+// POST route: saves a new order to the database
+app.post("/orders", async function(request, response) {
+    var body = request.body;
+
+    console.log("Order received");
+    console.log("Name: " + body.name);
+    console.log("Phone No: " + body.phone);
+    console.log("Lesson IDs: " + body.lessonIDs);
+    console.log("Spaces booked: " + body.spaces);
+
+    let collection = await db.collection("orders");
+    let result = await collection.insertOne(body);
+    response.send(result);
+});
 
 app.use(function(request, response) {
     response.status(404).send("Page not found!");
@@ -30,3 +58,4 @@ const port = process.env.PORT || 3000;
 app.listen(port, function() {
     console.log("App started on port " + port);
 });
+
