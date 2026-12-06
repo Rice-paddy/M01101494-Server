@@ -50,6 +50,21 @@ app.post("/orders", async function(request, response) {
     response.send(result);
 });
 
+// PUT route: updates lesson fields
+app.put("/lessons/:_id", async function(request, response) {
+    var body = request.body;
+    console.log("Update lesson " + request.params._id + " with: " + JSON.stringify(body));
+
+    let collection = await db.collection("lessons");
+    const query = { _id: new ObjectId(request.params._id) };
+    const updates = {
+        $set: body
+    };
+    let result = await collection.updateOne(query, updates);
+    response.send(result);
+});
+
+// 404 middleware
 app.use(function(request, response) {
     response.status(404).send("Page not found!");
 });
