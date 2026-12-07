@@ -64,7 +64,7 @@ app.put("/lessons/:_id", async function(request, response) {
     response.send(result);
 });
 
-// GET -nsearches lessons by subject, location, price or spaces
+// GET -searches lessons by subject, location, price or spaces
 app.get("/search", async function(request, response) {
     const text = (request.query.q || "").toLowerCase().trim();
 
@@ -85,6 +85,31 @@ app.get("/search", async function(request, response) {
 
     response.send(results);
 });
+
+// GET - returns all the teachers
+app.get("/teachers", async function(request, response) {
+    let collection = await db.collection("teachers");
+    let results = await collection.find({}).toArray();
+    response.send(results);
+});
+
+// GET returns all the lessons taught by one teacher
+app.get("/teachers/:id/lessons", async function(request, response) {
+    const teacherID = parseInt(request.params.id, 10);
+
+    let teachers = await db.collection("teachers");
+    let teacher = await teachers.findOne({ ID: teacherID });
+
+    if (!teacher) {
+        response.status(404).send("Teacher not found!");
+        return;
+    }
+
+    let lessons = await db.collection("lessons");
+    let results = await lessons.find({ ID: { $in: teacher.IDLessons } }).toArray();
+    response.send(results);
+});
+
 
 // 404 middleware
 app.use(function(request, response) {
