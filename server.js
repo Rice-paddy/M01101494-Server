@@ -143,6 +143,14 @@ app.get("/enrolment/:lessonid", async function(request, response) {
     response.json({ lessonID: lessonID, subject: lesson.Subject, enrolment: enrolment });
 });
 
+// DELETE route - removes  order that was used as Text - Miss Tessa Example
+app.delete("/orders/:id", async function(request, response) {
+    const query = { _id: new ObjectId(request.params.id) };
+    let collection = await db.collection("orders");
+    let result = await collection.deleteOne(query);
+    response.send(result);
+});
+
 // 404 middleware
 app.use(function(request, response) {
     response.status(404).send("Page not found!");
