@@ -110,6 +110,38 @@ app.get("/teachers/:id/lessons", async function(request, response) {
     response.send(results);
 });
 
+// GET - returns spaces that have been purchased for lesson
+app.get("/enrolment/:lessonid", async function(request, response) {
+    const lessonID = parseInt(request.params.lessonid, 10);
+
+    if (isNaN(lessonID)) {
+        response.status(400).send("Lesson id must be a number!");
+        return;
+    }
+
+    let lessons = await db.collection("lessons");
+    let lesson = await lessons.findOne({ ID: lessonID });
+
+    if (!lesson) {
+        response.status(404).send("Lesson not found!");
+        return;
+    }
+
+    let orders = await db.collection("orders");
+    let allOrders = await orders.find({}).toArray();
+
+    let enrolment = 0;
+    for (const order of allOrders) {
+        const ids = order.lessonIDs || [];
+        for (const id of ids) {
+            if (id === lessonID) {
+                enrolment++;
+            }
+        }
+    }
+
+    response.json({ lessonID: lessonID, subject: lesson.Subject, enrolment: enrolment });
+});
 
 // 404 middleware
 app.use(function(request, response) {
