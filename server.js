@@ -50,7 +50,7 @@ app.post("/orders", async function(request, response) {
     response.send(result);
 });
 
-// PUT route: updates lesson fields
+// PUT - updates lesson fields
 app.put("/lessons/:_id", async function(request, response) {
     var body = request.body;
     console.log("Update lesson " + request.params._id + " with: " + JSON.stringify(body));
@@ -62,6 +62,28 @@ app.put("/lessons/:_id", async function(request, response) {
     };
     let result = await collection.updateOne(query, updates);
     response.send(result);
+});
+
+// GET -nsearches lessons by subject, location, price or spaces
+app.get("/search", async function(request, response) {
+    const text = (request.query.q || "").toLowerCase().trim();
+
+    let collection = await db.collection("lessons");
+    let lessons = await collection.find({}).toArray();
+
+    if (text === "") {
+        response.send(lessons);
+        return;
+    }
+
+    let results = lessons.filter(function(lesson) {
+        return lesson.Subject.toLowerCase().includes(text) ||
+               lesson.Location.toLowerCase().includes(text) ||
+               String(lesson.Price).includes(text) ||
+               String(lesson.availableSpaces).includes(text);
+    });
+
+    response.send(results);
 });
 
 // 404 middleware
